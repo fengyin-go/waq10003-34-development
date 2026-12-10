@@ -50,7 +50,8 @@ export function createEntry(key: string, values: Record<string, string>): Action
 
 export function runAction(key: string, id: number, action: string): ActionResult {
   const meta = moduleMeta(key)
-  const target = domainFor(key).actionTarget(action)
+  const domain = domainFor(key)
+  const target = domain.actionTarget(action)
   if (!target) {
     return { ok: false, message: `${meta.entity}没有登记「${action}」这个动作` }
   }
@@ -58,6 +59,21 @@ export function runAction(key: string, id: number, action: string): ActionResult
   const index = rows.findIndex((row) => Number(row.id) === id)
   if (index < 0) {
     return { ok: false, message: `没有找到编号为 ${id} 的${meta.entity}` }
+  }
+  // 模块自定的办理规则（如质量检查按垂直角判定、观测组重测资格核验）优先于通用流转
+  if (domain.resolveAction) {
+    const outcome = domain.resolveAction(rows[index], action, { rowsOf: listRows })
+    if (outcome) {
+      if (outcome.row) {
+        const next = [...rows]
+        next[index] = { ...rows[index], ...outcome.row }
+        saveRows(key, next)
+      }
+      for (const [moduleKey, moduleRows] of Object.entries(outcome.writeModules ?? {})) {
+        saveRows(moduleKey, moduleRows)
+      }
+      return { ok: outcome.ok, message: outcome.message }
+    }
   }
   const hold = meta.hold
   if (hold && action === hold.action) {

@@ -33,6 +33,25 @@ export type ActionResult = {
   message: string
 }
 
+/** 模块自定办理规则读取其他模块数据的入口。 */
+export type DomainDeps = {
+  rowsOf: (module: string) => EntryRow[]
+}
+
+/** 模块自定办理规则的回执：row 合并写回当前记录，writeModules 整体落盘其他模块。 */
+export type DomainActionOutcome = {
+  ok: boolean
+  message: string
+  row?: Record<string, string | number | boolean>
+  writeModules?: Record<string, EntryRow[]>
+}
+
+export type ResolveAction = (
+  row: EntryRow,
+  action: string,
+  deps: DomainDeps,
+) => DomainActionOutcome | null
+
 export type OverviewResult = {
   cards: { label: string; value: number }[]
   modules: { name: string; created: number; pending: number; abnormal: number }[]

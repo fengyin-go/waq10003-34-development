@@ -69,4 +69,5 @@ npm run build
   `frontend/src/data/seed.ts`。
 - 状态流转由 `local-service.ts` 统一落盘，模块级字段校验和动作规则在
   `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
-- 想回到初始数据：清掉浏览器里 `survey-station:entries` 这一项，或调用 `resetModule(模块)`。
+- 想回到初始数据：清掉浏览器里以 `survey-station:entries` 开头的各项（按模块分键存放，旧版整库单键
+  `survey-station:entries` 的数据会在首次打开时自动迁移），或调用 `resetModule(模块)`。
